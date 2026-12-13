@@ -37,17 +37,34 @@
           <button type="button" class="btn secondary" id="reset-btn">重設</button>
         </div>
         <p class="error-msg" id="error-msg" role="alert"></p>
+        <div class="controls demo-controls">
+          <span class="demo-label">一鍵重現：</span>
+          <button type="button" class="btn secondary" id="demo-lost-btn">重現 Lost Update</button>
+          <button type="button" class="btn secondary" id="demo-mutex-btn">Mutex 版本</button>
+          <button type="button" class="btn danger" id="demo-stop-btn" hidden>停止自動播放</button>
+        </div>
+        <p class="caption" id="caption" role="status" hidden></p>
         <p class="hint">每個 Thread 都在執行 <code>counter++</code>。點各個 Thread 的按鈕，自己決定下一條指令由誰執行。</p>
       </section>
 
       <section class="panel">
-        <div class="counter-box">
-          <div class="counter-label">共享變數 counter</div>
-          <div class="counter-value" id="counter-value">0</div>
-          <div class="lock-status" id="lock-status"></div>
-        </div>
+        <div class="stage" id="stage">
+          <div class="counter-box">
+            <div class="counter-label">共享變數 counter</div>
+            <div class="counter-value" id="counter-value">0</div>
+          </div>
 
-        <div class="threads" id="threads"></div>
+          <div class="lock-bar" id="lock-bar">
+            <span class="lock-home" id="lock-home"></span>
+            <span class="lock-text" id="lock-text"></span>
+            <span class="queue-label">等待佇列：</span>
+            <span class="wait-queue" id="wait-queue"></span>
+          </div>
+          <div class="lock-status" id="lock-status"></div>
+
+          <div class="threads" id="threads"></div>
+          <div class="lock-icon" id="lock-icon" aria-hidden="true">🔒</div>
+        </div>
 
         <div class="result" id="result" role="status" hidden></div>
       </section>
@@ -61,6 +78,22 @@
           </table>
         </div>
         <p class="empty-hint" id="log-empty">還沒有執行任何指令。</p>
+      </section>
+
+      <section class="panel">
+        <h2>隨機交錯實驗</h2>
+        <p class="hint">用隨機的交錯順序重複執行，統計最終 counter 的分布。Thread 數量與初始值沿用上方設定。</p>
+        <div class="controls">
+          <label for="runs-input">實驗次數（1–20000）
+            <input type="number" id="runs-input" value="1000" min="1" max="20000" step="1">
+          </label>
+          <button type="button" class="btn" id="exp-btn">執行實驗</button>
+        </div>
+        <p class="error-msg" id="exp-error" role="alert"></p>
+        <div class="charts" id="exp-charts" hidden>
+          <figure class="chart" id="chart-none"></figure>
+          <figure class="chart" id="chart-mutex"></figure>
+        </div>
       </section>
     </main>
   </div>

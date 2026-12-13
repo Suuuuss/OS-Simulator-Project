@@ -63,3 +63,76 @@
   th, td { padding: 6px 6px; }
 }
 #quantum-input.invalid { border-color: var(--danger); background: #fff5f5; }
+
+/* ---------- 範例按鈕 / 小按鈕 ---------- */
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.presets { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: 0.9rem; }
+.btn.small { padding: 4px 12px; font-size: 0.85rem; }
+.hint { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+h3 { margin: 16px 0 8px; font-size: 1rem; }
+label.inline { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }
+
+/* ---------- Gantt 播放游標 ---------- */
+.gantt-future {
+  position: absolute; top: 0; bottom: 0; right: 0;
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+.gantt-cursor {
+  position: absolute; top: -6px; bottom: -6px;
+  width: 0;
+  border-left: 3px solid var(--text);
+  pointer-events: none;
+  z-index: 2;
+}
+.gantt-cursor span {
+  position: absolute; top: -22px; left: 0; transform: translateX(-50%);
+  padding: 0 6px; border-radius: 4px;
+  background: var(--text); color: #fff; font-size: 0.75rem; font-family: var(--mono);
+}
+#gantt-holder .gantt-scroll { padding-top: 26px; }
+
+/* ---------- 逐步播放 ---------- */
+.player { margin-bottom: 20px; }
+.player-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+#time-slider { width: 100%; }
+.time-readout { margin: 4px 0 12px; }
+.time-readout strong { font-size: 1.3rem; font-family: var(--mono); }
+
+.stage { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
+.stage-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: #fafbfd; min-width: 120px; }
+.stage-box.grow { flex: 1 1 240px; }
+.stage-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+.cpu, .queue { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 52px; }
+.proc-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; height: 44px; padding: 0 10px;
+  border-radius: 8px; color: #fff; font-weight: 700;
+}
+.proc-chip.idle { background: var(--idle); color: #495057; font-weight: 500; }
+.proc-chip.cpu-chip { min-width: 84px; height: 52px; font-size: 1.15rem; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ring, #adb5bd); }
+.proc-chip.done-chip { opacity: 0.55; height: 34px; min-width: 44px; }
+.proc-chip.enter { animation: chip-enter 0.45s ease-out; }
+.proc-chip.swap { animation: chip-swap 0.4s ease-out; }
+.empty-mark { color: var(--muted); font-size: 0.9rem; }
+@keyframes chip-enter { from { transform: translateX(-28px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes chip-swap { from { transform: scale(0.5); opacity: 0.2; } to { transform: none; opacity: 1; } }
+
+/* ---------- 比較 ---------- */
+.cmp-row { margin-bottom: 14px; }
+.cmp-title { font-weight: 700; margin-bottom: 4px; }
+.cmp-title .best { margin-left: 8px; padding: 0 8px; border-radius: 4px; background: #ebfbee; color: #087f5b; font-size: 0.85rem; }
+.bar-row { display: grid; grid-template-columns: 64px 1fr 150px; gap: 10px; align-items: center; margin: 8px 0; }
+.bar-label { font-weight: 700; }
+.bar-track { height: 26px; background: #f1f3f9; border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 0 6px 6px 0; min-width: 2px; }
+.bar-value { font-family: var(--mono); }
+.bar-value .best { margin-left: 6px; color: #087f5b; font-weight: 700; font-family: var(--font); }
+
+@media (prefers-reduced-motion: reduce) {
+  .proc-chip.enter, .proc-chip.swap { animation: none; }
+}
+@media (max-width: 600px) {
+  .bar-row { grid-template-columns: 48px 1fr; }
+  .bar-value { grid-column: 1 / -1; }
+}

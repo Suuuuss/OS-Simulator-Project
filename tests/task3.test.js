@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { simulate, parseRefString } = require('../task3/algo.js');
+const { simulate, parseRefString, compareAlgorithms, faultsByFrames } = require('../task3/algo.js');
 
 const ref1 = '7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1';
 const ref2 = '1 2 3 4 1 2 5 1 2 3 4 5';
@@ -128,7 +128,7 @@ test('輸入驗證：frame 數量與演算法', () => {
   assert.throws(() => simulate('1 2 3', 0, 'FIFO'), /1–10/);
   assert.throws(() => simulate('1 2 3', 11, 'FIFO'), /1–10/);
   assert.throws(() => simulate('1 2 3', 2.5, 'FIFO'), /1–10/);
-  assert.throws(() => simulate('1 2 3', 3, 'OPT'), /不支援/);
+  assert.throws(() => simulate('1 2 3', 3, 'MRU'), /不支援/);
   assert.throws(() => simulate([], 3, 'FIFO'), /請輸入/);
   assert.throws(() => simulate([1, -1], 3, 'FIFO'), /非負整數/);
 });
@@ -138,4 +138,47 @@ test('也接受陣列輸入，且不修改傳入的陣列', () => {
   const r = simulate(input, 2, 'LRU');
   assert.deepEqual(input, [1, 2, 3, 1]);
   assert.equal(r.steps.length, 4);
+});
+
+test('OPT：測試 1 在 3 frames 為 9 faults，且不會比 FIFO、LRU 差', () => {
+  assert.equal(simulate(ref1, 3, 'OPT').faults, 9);
+  for (let f = 1; f <= 7; f++) {
+    for (const ref of [ref1, ref2]) {
+      const opt = simulate(ref, f, 'OPT').faults;
+      assert.ok(opt <= simulate(ref, f, 'FIFO').faults);
+      assert.ok(opt <= simulate(ref, f, 'LRU').faults);
+    }
+  }
+});
+
+test('OPT：reason 說明未來何時再用到 / 不會再用到', () => {
+  const s = simulate('1 2 3 4 1 2', 3, 'OPT').steps;
+  assert.equal(s[3].evicted, 3); // 3 之後不會再用到
+  assert.match(s[3].reason, /3 之後不會再被使用/);
+  const t = simulate('1 2 3 4 3 2 1', 3, 'OPT').steps[3];
+  assert.equal(t.evicted, 1); // 1 最晚（第 7 步）才會再用到
+  assert.match(t.reason, /1 最晚才會再用到（第 7 步）/);
+});
+
+test('compareAlgorithms：找出 FIFO 與 LRU 第一次不同的步驟', () => {
+  const c = compareAlgorithms(ref1.split(' ').map(Number), 3);
+  assert.equal(c.fifo.faults, 15);
+  assert.equal(c.lru.faults, 12);
+  // 前 5 步完全相同；第 6 步 frame 為 [2,0,1]，FIFO 換掉最早進入的 0，LRU 換掉最久未使用的 1
+  assert.equal(c.firstDiff, 6);
+  assert.equal(c.fifo.steps[5].evicted, 0);
+  assert.equal(c.lru.steps[5].evicted, 1);
+  for (let i = 0; i < 5; i++) assert.deepEqual(c.fifo.steps[i].frames, c.lru.steps[i].frames);
+});
+
+test('compareAlgorithms：完全相同時 firstDiff 為 null', () => {
+  assert.equal(compareAlgorithms([5, 5, 5], 2).firstDiff, null);
+  assert.equal(compareAlgorithms([1, 2, 3], 3).firstDiff, null);
+});
+
+test('faultsByFrames：Belady\'s Anomaly 數列', () => {
+  const ref = parseRefString(ref2);
+  assert.deepEqual(faultsByFrames(ref, 'FIFO', 7), [12, 12, 9, 10, 5, 5, 5]);
+  assert.deepEqual(faultsByFrames(ref, 'LRU', 7), [12, 12, 10, 8, 5, 5, 5]);
+  assert.deepEqual(faultsByFrames(ref, 'OPT', 7), [12, 9, 7, 6, 5, 5, 5]);
 });

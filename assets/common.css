@@ -20,6 +20,9 @@
 
 * { box-sizing: border-box; }
 
+/* 讓 hidden 屬性不會被元件自己的 display 設定蓋掉 */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {

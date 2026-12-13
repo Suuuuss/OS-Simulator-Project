@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createSim, step, canStep, runnable, isFinished, summary } = require('../task2/algo.js');
+const { createSim, step, canStep, runnable, isFinished, summary, experiment, SCRIPTS } = require('../task2/algo.js');
 
 // 依序執行 [threadId, ...]
 const run = (state, order) => order.reduce((s, id) => step(s, id), state);
@@ -143,4 +143,44 @@ test('建立時的輸入驗證', () => {
   assert.equal(d.threads.length, 2);
   assert.equal(d.counter, 0);
   assert.equal(d.mode, 'none');
+});
+
+test('一鍵重現腳本：Lost Update 版 ⇒ counter = 1', () => {
+  const sc = SCRIPTS.lostUpdate;
+  assert.equal(sc.order.length, sc.captions.length);
+  const s = run(createSim({ threads: sc.threads, initial: 0, mode: sc.mode }), sc.order);
+  assert.equal(s.counter, 1);
+  assert.equal(summary(s).lostUpdate, true);
+});
+
+test('一鍵重現腳本：Mutex 版 ⇒ counter = 2，且每一步都合法', () => {
+  const sc = SCRIPTS.mutex;
+  assert.equal(sc.order.length, sc.captions.length);
+  const s = run(createSim({ threads: sc.threads, initial: 0, mode: sc.mode }), sc.order);
+  assert.equal(s.counter, 2);
+  assert.ok(isFinished(s));
+  assert.equal(summary(s).lostUpdate, false);
+});
+
+test('experiment：Mutex 1000 次全部等於預期值', () => {
+  const r = experiment('mutex', 3, 0, 1000, lcg(1));
+  assert.equal(r.runs, 1000);
+  assert.equal(r.expected, 3);
+  assert.equal(r.correct, 1000);
+  assert.deepEqual(r.counts, { 3: 1000 });
+});
+
+test('experiment：無鎖會出現不同的結果，次數加總 = runs', () => {
+  const r = experiment('none', 2, 0, 1000, lcg(2));
+  const total = Object.values(r.counts).reduce((a, b) => a + b, 0);
+  assert.equal(total, 1000);
+  assert.ok(r.correct < 1000);
+  assert.ok(r.correct > 0);
+  assert.ok(Object.keys(r.counts).length >= 2);
+  for (const v of Object.keys(r.counts)) assert.ok(Number(v) >= 1 && Number(v) <= 2);
+});
+
+test('experiment：初始值會平移結果', () => {
+  const r = experiment('mutex', 2, 100, 10, lcg(3));
+  assert.deepEqual(r.counts, { 102: 10 });
 });

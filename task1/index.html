@@ -25,7 +25,14 @@
             <tbody id="proc-body"></tbody>
           </table>
         </div>
-        <p><button type="button" class="btn secondary" id="add-btn">＋ 新增程序</button></p>
+        <p class="row-actions">
+          <button type="button" class="btn secondary" id="add-btn">＋ 新增程序</button>
+          <span class="presets">載入範例：
+            <button type="button" class="btn secondary small" data-preset="A">A 組</button>
+            <button type="button" class="btn secondary small" data-preset="B">B 組（SJF 平手）</button>
+            <button type="button" class="btn secondary small" data-preset="C">C 組（CPU 閒置）</button>
+          </span>
+        </p>
 
         <div class="controls">
           <label for="algo-select">演算法
@@ -39,18 +46,50 @@
             <input type="number" id="quantum-input" value="2" min="1" step="1">
           </label>
           <button type="button" class="btn" id="run-btn">執行排程</button>
+          <button type="button" class="btn secondary" id="compare-btn">並排比較三種演算法</button>
         </div>
         <p class="error-msg" id="error-msg" role="alert"></p>
       </section>
 
       <section class="panel" id="result-panel" hidden>
         <h2>2. Gantt Chart</h2>
-        <div class="gantt-scroll">
-          <div class="gantt" id="gantt"></div>
-          <div class="gantt-axis" id="gantt-axis"></div>
+        <div id="gantt-holder"></div>
+
+        <h2>3. 逐步播放</h2>
+        <div class="player">
+          <div class="player-controls">
+            <button type="button" class="btn secondary" id="first-btn" aria-label="回到開頭">⏮</button>
+            <button type="button" class="btn secondary" id="prev-btn">◀ 上一步</button>
+            <button type="button" class="btn" id="play-btn">▶ 播放</button>
+            <button type="button" class="btn secondary" id="next-btn">下一步 ▶</button>
+            <label for="speed-select" class="inline">速度
+              <select id="speed-select">
+                <option value="1600">0.5×</option>
+                <option value="800" selected>1×</option>
+                <option value="400">2×</option>
+                <option value="200">4×</option>
+              </select>
+            </label>
+          </div>
+          <input type="range" id="time-slider" min="0" max="0" value="0" step="1" aria-label="目前時間">
+          <p class="time-readout">目前時間 <strong id="time-now">0</strong> / <span id="time-total">0</span></p>
+          <div class="stage">
+            <div class="stage-box">
+              <div class="stage-title">CPU</div>
+              <div class="cpu" id="cpu"></div>
+            </div>
+            <div class="stage-box grow">
+              <div class="stage-title">Ready Queue（左邊先出）</div>
+              <div class="queue" id="queue"></div>
+            </div>
+            <div class="stage-box">
+              <div class="stage-title">已完成</div>
+              <div class="queue" id="done-list"></div>
+            </div>
+          </div>
         </div>
 
-        <h2>3. 結果</h2>
+        <h2>4. 結果</h2>
         <div class="table-wrap">
           <table id="result-table">
             <thead>
@@ -63,6 +102,14 @@
           平均 Waiting Time：<strong id="avg-wt"></strong>　
           平均 Turnaround Time：<strong id="avg-tat"></strong>
         </p>
+      </section>
+
+      <section class="panel" id="compare-panel" hidden>
+        <h2>三種演算法並排比較</h2>
+        <p class="hint" id="compare-note"></p>
+        <div id="compare-gantts"></div>
+        <h3>平均 Waiting Time</h3>
+        <div class="bars" id="compare-bars"></div>
       </section>
     </main>
   </div>

@@ -168,6 +168,67 @@ function summary(state) {
   };
 }
 
+/*
+ * 一鍵重現用的腳本：mode / threads 固定，initial 必須為 0；order 是依序執行的 Thread id，
+ * captions 是每一步的說明（與 order 一一對應）。
+ */
+var SCRIPTS = {
+  lostUpdate: {
+    title: '重現 Lost Update',
+    mode: 'none',
+    threads: 2,
+    order: [1, 2, 1, 1, 2, 2],
+    captions: [
+      'T1 LOAD：T1 讀到 counter = 0',
+      'T2 LOAD：T2 也讀到 counter = 0（T1 還沒寫回）',
+      'T1 ADD：T1 的 reg 變成 1',
+      'T1 STORE：T1 把 1 寫回 counter',
+      'T2 ADD：T2 手上是舊值 0，算出 reg = 1',
+      'T2 STORE：T2 又寫入 1，T1 的更新被覆蓋 → Lost Update！'
+    ]
+  },
+  mutex: {
+    title: 'Mutex 版本',
+    mode: 'mutex',
+    threads: 2,
+    order: [1, 1, 2, 1, 1, 1, 2, 2, 2, 2],
+    captions: [
+      'T1 LOCK：鎖是空的，T1 取得鎖',
+      'T1 LOAD：T1 讀到 counter = 0',
+      'T2 LOCK：鎖被 T1 持有，T2 變成 Blocked 並進入等待佇列',
+      'T1 ADD：T1 的 reg 變成 1',
+      'T1 STORE：T1 把 1 寫回 counter',
+      'T1 UNLOCK：鎖交給等待佇列的 T2，T2 變成 Ready',
+      'T2 LOAD：T2 讀到最新的 counter = 1',
+      'T2 ADD：T2 的 reg 變成 2',
+      'T2 STORE：T2 把 2 寫回 counter',
+      'T2 UNLOCK：釋放鎖。counter = 2，結果正確'
+    ]
+  }
+};
+
+/*
+ * 隨機交錯實驗：每次從「目前可執行」的 Thread 中隨機挑一個執行，直到全部完成。
+ * 回傳 { runs, expected, correct, counts }，counts 是 { 最終 counter 值: 次數 }。
+ * rand 預設為 Math.random（測試時可傳入固定種子的亂數函式）。
+ */
+function experiment(mode, threads, initial, runs, rand) {
+  rand = rand || Math.random;
+  var counts = {};
+  var correct = 0;
+  var expected = initial + threads;
+  for (var i = 0; i < runs; i++) {
+    var s = createSim({ threads: threads, initial: initial, mode: mode });
+    while (!isFinished(s)) {
+      var ready = runnable(s);
+      s = step(s, ready[Math.floor(rand() * ready.length)]);
+    }
+    counts[s.counter] = (counts[s.counter] || 0) + 1;
+    if (s.counter === expected) correct++;
+  }
+  return { runs: runs, expected: expected, correct: correct, counts: counts };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     createSim: createSim,
@@ -176,6 +237,8 @@ if (typeof module !== 'undefined') {
     runnable: runnable,
     isFinished: isFinished,
     summary: summary,
+    experiment: experiment,
+    SCRIPTS: SCRIPTS,
     PROGRAMS: PROGRAMS
   };
 }
