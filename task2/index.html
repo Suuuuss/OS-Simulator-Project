@@ -16,10 +16,56 @@
 
     <main>
       <section class="panel">
-        <h2>建構中</h2>
-        <p>這個模擬器即將推出（Race Condition 與 Mutex）。</p>
+        <h2>設定</h2>
+        <div class="controls">
+          <label for="mode-select">模式
+            <select id="mode-select">
+              <option value="none">無鎖（Race Condition）</option>
+              <option value="mutex">Mutex</option>
+            </select>
+          </label>
+          <label for="thread-count">Thread 數量
+            <select id="thread-count">
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label for="initial-input">counter 初始值
+            <input type="number" id="initial-input" value="0" step="1">
+          </label>
+          <button type="button" class="btn secondary" id="reset-btn">重設</button>
+        </div>
+        <p class="error-msg" id="error-msg" role="alert"></p>
+        <p class="hint">每個 Thread 都在執行 <code>counter++</code>。點各個 Thread 的按鈕，自己決定下一條指令由誰執行。</p>
+      </section>
+
+      <section class="panel">
+        <div class="counter-box">
+          <div class="counter-label">共享變數 counter</div>
+          <div class="counter-value" id="counter-value">0</div>
+          <div class="lock-status" id="lock-status"></div>
+        </div>
+
+        <div class="threads" id="threads"></div>
+
+        <div class="result" id="result" role="status" hidden></div>
+      </section>
+
+      <section class="panel">
+        <h2>執行紀錄</h2>
+        <div class="table-wrap log-wrap">
+          <table>
+            <thead><tr><th>步驟</th><th>Thread</th><th>指令</th><th>reg</th><th>counter</th><th>備註</th></tr></thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+        <p class="empty-hint" id="log-empty">還沒有執行任何指令。</p>
       </section>
     </main>
   </div>
+
+  <script src="algo.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
