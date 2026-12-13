@@ -16,10 +16,46 @@
 
     <main>
       <section class="panel">
-        <h2>建構中</h2>
-        <p>這個模擬器即將推出（FIFO 與 LRU）。</p>
+        <h2>1. 設定</h2>
+        <div class="controls">
+          <label for="ref-input" class="grow">Reference String（以空白或逗號分隔的非負整數）
+            <input type="text" id="ref-input" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1" autocomplete="off" spellcheck="false">
+          </label>
+          <label for="frame-input">Frame 數量（1–10）
+            <input type="number" id="frame-input" value="3" min="1" max="10" step="1">
+          </label>
+          <label for="algo-select">演算法
+            <select id="algo-select">
+              <option value="FIFO">FIFO（先進先出）</option>
+              <option value="LRU">LRU（最久未使用）</option>
+            </select>
+          </label>
+          <button type="button" class="btn" id="run-btn">執行模擬</button>
+        </div>
+        <p class="error-msg" id="error-msg" role="alert"></p>
+      </section>
+
+      <section class="panel" id="result-panel" hidden>
+        <h2>2. 結果</h2>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Page Fault</span><span class="stat-value fault" id="stat-faults"></span></div>
+          <div class="stat"><span class="stat-label">Hit</span><span class="stat-value hit" id="stat-hits"></span></div>
+          <div class="stat"><span class="stat-label">Fault Rate</span><span class="stat-value" id="stat-rate"></span></div>
+        </div>
+        <div class="table-wrap">
+          <table class="pr-table" id="pr-table"></table>
+        </div>
+        <p class="legend">
+          <span class="chip fault">Fault</span> 需要載入頁面　
+          <span class="chip hit">Hit</span> 已在記憶體中　
+          <span class="chip loaded">新載入</span> 該步放進 frame 的頁面　
+          「換出」列為被換掉的頁面
+        </p>
       </section>
     </main>
   </div>
+
+  <script src="algo.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
