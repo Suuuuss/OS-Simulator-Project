@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Replacement | Operating System Lab</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <a class="back-link" href="../index.html">← 返回首頁</a>
+      <h1>Page Replacement <small>頁面置換</small></h1>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2>1. 設定</h2>
+        <div class="controls">
+          <label for="ref-input" class="grow">Reference String（以空白或逗號分隔的非負整數）
+            <input type="text" id="ref-input" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1" autocomplete="off" spellcheck="false">
+          </label>
+          <label for="frame-input">Frame 數量（1–10）
+            <input type="number" id="frame-input" value="3" min="1" max="10" step="1">
+          </label>
+          <label for="algo-select">演算法
+            <select id="algo-select">
+              <option value="FIFO">FIFO（先進先出）</option>
+              <option value="LRU">LRU（最久未使用）</option>
+            </select>
+          </label>
+          <button type="button" class="btn" id="run-btn">執行模擬</button>
+        </div>
+        <div class="controls extra-controls">
+          <button type="button" class="btn secondary" id="compare-btn">FIFO vs LRU 並排比較</button>
+          <button type="button" class="btn secondary" id="belady-btn">Belady's Anomaly 示範</button>
+        </div>
+        <p class="error-msg" id="error-msg" role="alert"></p>
+      </section>
+
+      <section class="panel" id="result-panel" hidden>
+        <h2>2. 結果</h2>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Page Fault</span><span class="stat-value fault" id="stat-faults"></span></div>
+          <div class="stat"><span class="stat-label">Hit</span><span class="stat-value hit" id="stat-hits"></span></div>
+          <div class="stat"><span class="stat-label">Fault Rate</span><span class="stat-value" id="stat-rate"></span></div>
+        </div>
+        <div class="player">
+          <button type="button" class="btn secondary" id="first-btn" aria-label="回到開頭">⏮</button>
+          <button type="button" class="btn secondary" id="prev-btn">◀ 上一步</button>
+          <button type="button" class="btn" id="play-btn">▶ 播放</button>
+          <button type="button" class="btn secondary" id="next-btn">下一步 ▶</button>
+          <button type="button" class="btn secondary" id="all-btn">顯示全部</button>
+          <span class="progress" id="progress"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="pr-table" id="pr-table"></table>
+        </div>
+        <div class="step-info" id="step-info" role="status" hidden></div>
+        <p class="legend">
+          <span class="chip fault">Fault</span> 需要載入頁面　
+          <span class="chip hit">Hit</span> 已在記憶體中　
+          <span class="chip loaded">新載入</span> 該步放進 frame 的頁面　
+          「換出」列為被換掉的頁面
+        </p>
+      </section>
+
+      <section class="panel" id="compare-panel" hidden>
+        <h2>FIFO vs LRU 並排比較</h2>
+        <p class="compare-summary" id="compare-summary"></p>
+        <h3 id="cmp-fifo-title">FIFO</h3>
+        <div class="table-wrap"><table class="pr-table" id="cmp-fifo"></table></div>
+        <h3 id="cmp-lru-title">LRU</h3>
+        <div class="table-wrap"><table class="pr-table" id="cmp-lru"></table></div>
+        <p class="legend"><span class="chip diff">紫框</span> 兩者結果開始不同的第一步</p>
+      </section>
+
+      <section class="panel" id="belady-panel" hidden>
+        <h2>Belady's Anomaly：Frame 數 vs Page Fault</h2>
+        <p class="compare-summary" id="belady-summary"></p>
+        <div class="chart-box" id="belady-chart"></div>
+        <div class="table-wrap"><table class="belady-table" id="belady-table"></table></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="algo.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

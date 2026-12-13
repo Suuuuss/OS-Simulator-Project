@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operating System Lab</title>
+  <link rel="stylesheet" href="assets/common.css">
+  <style>
+    .hero { text-align: center; margin: 24px 0 36px; }
+    .hero h1 { margin: 0 0 8px; font-size: 2.2rem; letter-spacing: 0.02em; }
+    .hero p { margin: 0; color: var(--muted); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--card-color, var(--primary));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 20px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+    .card .tag { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--card-color, var(--primary)); text-transform: uppercase; letter-spacing: 0.08em; }
+    .card h2 { margin: 4px 0 2px; font-size: 1.3rem; }
+    .card .zh { margin: 0 0 12px; color: var(--muted); }
+    .card .desc { flex: 1; margin: 0 0 20px; }
+    .card .btn { align-self: flex-start; background: var(--card-color, var(--primary)); border-color: var(--card-color, var(--primary)); }
+    .card.c1 { --card-color: #3b5bdb; }
+    .card.c2 { --card-color: #0ca678; }
+    .card.c3 { --card-color: #f08c00; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>Operating System Lab</h1>
+      <p>作業系統互動模擬器：動手操作，看懂排程、同步與記憶體管理</p>
+    </header>
+
+    <main class="cards">
+      <article class="card c1">
+        <p class="tag">Task 1</p>
+        <h2>CPU Scheduling</h2>
+        <p class="zh">CPU 排程</p>
+        <p class="desc">看 FCFS、SJF、RR 怎麼分配 CPU，用 Gantt Chart 比較等待時間。</p>
+        <a class="btn" href="task1/index.html">進入模擬器</a>
+      </article>
+
+      <article class="card c2">
+        <p class="tag">Task 2</p>
+        <h2>Synchronization</h2>
+        <p class="zh">程序同步</p>
+        <p class="desc">手動安排 Thread 交錯執行，親眼看到 Lost Update 與 Mutex 如何解決它。</p>
+        <a class="btn" href="task2/index.html">進入模擬器</a>
+      </article>
+
+      <article class="card c3">
+        <p class="tag">Task 3</p>
+        <h2>Page Replacement</h2>
+        <p class="zh">頁面置換</p>
+        <p class="desc">逐步觀察 FIFO 與 LRU 的 Page Fault，並體驗 Belady's Anomaly。</p>
+        <a class="btn" href="task3/index.html">進入模擬器</a>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
