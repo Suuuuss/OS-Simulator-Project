@@ -1,2 +1,65 @@
-/* CPU Scheduling 專屬樣式 */
+/* Task 1 專屬樣式 */
 .page-header h1 small { font-size: 0.6em; font-weight: 400; color: var(--muted); margin-left: 6px; }
+
+#proc-table input { width: 90px; text-align: center; }
+#proc-table input.invalid { border-color: var(--danger); background: #fff5f5; }
+.pid-cell { font-weight: 700; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin-top: 8px;
+}
+.controls label { display: flex; flex-direction: column; gap: 4px; }
+.controls label[hidden] { display: none; }
+#quantum-input { width: 100px; }
+
+/* ---------- Gantt Chart ---------- */
+.gantt-scroll { overflow-x: auto; padding: 0 18px 8px; margin: 0 -18px 16px; }
+.gantt, .gantt-axis { position: relative; width: 100%; }
+.gantt { height: 52px; border: 1px solid var(--border); border-radius: 6px; background: #fafbfd; }
+.gantt-axis { height: 28px; }
+
+.gantt-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-right: 2px solid #fff;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.gantt-block.idle { background: var(--idle); color: #495057; font-weight: 500; }
+
+.gantt-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.gantt-tick::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 6px;
+  margin: 0 auto 2px;
+  background: var(--muted);
+}
+
+.averages { margin: 16px 0 0; }
+.averages strong { color: var(--primary); font-size: 1.15rem; }
+
+@media (max-width: 600px) {
+  #proc-table input { width: 64px; }
+  th, td { padding: 6px 6px; }
+}
+#quantum-input.invalid { border-color: var(--danger); background: #fff5f5; }
