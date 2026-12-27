@@ -6,68 +6,213 @@
   <title>Operating System Lab</title>
   <link rel="stylesheet" href="assets/common.css">
   <style>
-    .hero { text-align: center; margin: 24px 0 36px; }
-    .hero h1 { margin: 0 0 8px; font-size: 2.2rem; letter-spacing: 0.02em; }
-    .hero p { margin: 0; color: var(--muted); }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
+    body { overflow-x: hidden; }
+    .menu-bar { --bar-h: clamp(96px, 14vh, 150px); }
+    .home { padding: 16px 16px calc(clamp(96px, 14vh, 150px) + 24px); overflow-x: clip; }
+
+    .hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 14px 0; }
+    .hero h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.02em; color: #4b88ad; text-shadow: 0 2px 0 #fff; }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    /* ---------- 頻道方格 ---------- */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .tile {
+      position: relative;
+      min-height: 170px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 0 0 2px #a3a4a9, 0 0 0 3px #f6f6f8, 0 3px 7px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s, box-shadow 0.12s;
     }
+    /* 玻璃質感：上半部反光 + 細橫紋 */
+    .tile::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0) 49%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0, rgba(0, 0, 0, 0.05) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+    }
+
+    /* 真正的頻道（可點擊） */
+    .tile { container-type: inline-size; }
     .card {
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--card-color, var(--primary));
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 24px 20px;
-      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex; flex-direction: column;
+      text-decoration: none; cursor: inherit;
+      padding: 12px 14px 12px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
-    .card .tag { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--card-color, var(--primary)); text-transform: uppercase; letter-spacing: 0.08em; }
-    .card h2 { margin: 4px 0 2px; font-size: 1.3rem; }
-    .card .zh { margin: 0 0 12px; color: var(--muted); }
-    .card .desc { flex: 1; margin: 0 0 20px; }
-    .card .btn { align-self: flex-start; background: var(--card-color, var(--primary)); border-color: var(--card-color, var(--primary)); }
-    .card.c1 { --card-color: #3b5bdb; }
-    .card.c2 { --card-color: #0ca678; }
-    .card.c3 { --card-color: #f08c00; }
+    .card:hover, .card:focus-within {
+      transform: scale(1.035);
+      z-index: 2;
+      box-shadow: var(--glow);
+    }
+    .card .tag { margin: 0; font-size: clamp(9px, 3cqw, 13px); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.9; }
+    .card h2 { margin: 0; padding: 0; border: 0; display: block; font-size: clamp(12px, 5.2cqw, 26px); line-height: 1.2; color: #fff; }
+    .card h2::before { content: none; }
+    .card h2 small { display: block; font-size: 0.82em; font-weight: 400; opacity: 0.92; }
+    .card .desc { flex: 1; margin: 4px 0; font-size: clamp(10px, 3.6cqw, 17px); line-height: 1.4; opacity: 0.96; overflow: hidden; }
+    .card .btn {
+      align-self: flex-end;
+      padding: 2px 12px; font-size: clamp(10px, 3.4cqw, 15px);
+      border-color: #46b0e6; color: #1f7ab0; text-shadow: none;
+      position: static;
+    }
+    /* 整張方塊都可以點 */
+    .card:hover .btn { box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgba(70, 176, 230, 0.5), 0 0 12px rgba(70, 176, 230, 0.8); }
+
+    @container (max-width: 270px) { .card .desc { display: none; } .card { justify-content: space-between; } }
+    .t-blue  { background: linear-gradient(180deg, #2ba3f2 0%, #0a58cc 48%, #03247e 100%); }
+    .t-green { background: linear-gradient(180deg, #23962f 0%, #0f5a19 55%, #093d10 100%); }
+    .t-amber { background: linear-gradient(180deg, #ec9f3f 0%, #bd6b1a 48%, #8e480b 100%); }
+
+    /* 純裝飾的方塊 */
+    .t-white { background: linear-gradient(#ffffff 0%, #f6f6f8 60%, #e4e5ea 100%); }
+    .t-white::before {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32%;
+      background: linear-gradient(rgba(190, 195, 205, 0), rgba(190, 195, 205, 0.35));
+    }
+    .t-fade { background: linear-gradient(#fcfcfd, #ededf0 55%, #dcdde2); }
+    .t-fade::before {
+      content: ""; position: absolute; right: 8%; top: 12%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+      border: 4px solid rgba(190, 195, 205, 0.5);
+    }
+    .t-argyle {
+      background-color: #fff;
+      background-image:
+        linear-gradient(45deg, rgba(110, 200, 232, 0.6) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(244, 170, 90, 0.6) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(244, 170, 90, 0.6) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(110, 200, 232, 0.6) 75%);
+      background-size: 54px 54px;
+      background-position: 0 0, 0 27px, 27px -27px, -27px 0;
+    }
+    .t-cyan { background: radial-gradient(circle at 50% 30%, #ffffff 0%, #b8eef2 45%, #62cfdc 100%); }
+    .t-stripes { background: repeating-linear-gradient(0deg, #e3f5fa 0 3px, #d0eef6 3px 6px); }
+    /* 空格：灰色雜訊質感 + 淡淡的浮水印（對應參考稿的空頻道） */
+    .t-gray {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.45 0 0 0 0 0.47 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+        linear-gradient(#e2e2e3, #d6d6d8);
+      box-shadow: 0 0 0 2px #a3a4a9, 0 0 0 3px #f2f2f4, inset 0 2px 5px rgba(0, 0, 0, 0.16);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .t-gray::before {
+      content: "OS"; font-weight: 800; font-size: clamp(1.1rem, 2vw, 2.6rem);
+      color: rgba(255, 255, 255, 0.55); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.12);
+    }
+    .t-gray::after { display: none; }
+    /* 粉彩色塊（純裝飾） */
+    .t-pastel { background: linear-gradient(#ffffff, #f3f3f6); }
+    .t-pastel i { position: absolute; border-radius: 6px; }
+    .t-pastel i:nth-child(1) { left: 14%; top: 22%; width: 26%; height: 22%; background: #f3d8d4; }
+    .t-pastel i:nth-child(2) { left: 56%; top: 16%; width: 28%; height: 20%; background: #f5b3d3; }
+    .t-pastel i:nth-child(3) { left: 14%; top: 54%; width: 32%; height: 20%; background: #d9ec8a; }
+    .t-pastel i:nth-child(4) { left: 76%; top: 62%; width: 18%; height: 22%; background: #8fd6f5; }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .deco { display: none; }
+      .tile { min-height: 0; }
+      .hero h1 { font-size: 1.45rem; }
+    }
+
+    /* ≥1200px：4 欄 × 3 列剛好塞滿一個畫面，不用捲動。
+       格子大小 = 螢幕高度 − 底部欄位 − 標題，再依 1.86:1 的比例換算成寬度 */
+    @media (min-width: 1200px) {
+      html, body { height: 100%; overflow: hidden; }
+      .home {
+        --bar: clamp(96px, 14vh, 150px);
+        --gap: 1.15vw;
+        --avail: calc(100vh - var(--bar) - 76px);          /* 3 列格子可用的高度 */
+        --gw: min(90vw, calc((var(--avail) - 2 * var(--gap)) / 3 * 1.86 * 4 + 3 * var(--gap)));
+        height: 100vh; box-sizing: border-box;
+        padding: 0 0 var(--bar);
+        overflow: hidden;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .hero { width: var(--gw); margin: 0 auto; height: 64px; align-items: center; }
+      .grid {
+        width: var(--gw);
+        margin: 0 auto;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--gap);
+      }
+      .tile { min-height: 0; aspect-ratio: 1.86; border-radius: 1.45vw; }
+      .card { padding: 0.75vw 1vw 0.7vw; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="home">
     <header class="hero">
       <h1>Operating System Lab</h1>
       <p>作業系統互動模擬器：動手操作，看懂排程、同步與記憶體管理</p>
     </header>
 
-    <main class="cards">
-      <article class="card c1">
+    <main class="grid">
+      <!-- 第 1 列 -->
+      <a class="tile card t-blue" href="task1/index.html">
         <p class="tag">Task 1</p>
-        <h2>CPU Scheduling</h2>
-        <p class="zh">CPU 排程</p>
+        <h2>CPU Scheduling <small>CPU 排程</small></h2>
         <p class="desc">看 FCFS、SJF、RR 怎麼分配 CPU，用 Gantt Chart 比較等待時間。</p>
-        <a class="btn" href="task1/index.html">進入模擬器</a>
-      </article>
-
-      <article class="card c2">
+        <span class="btn" aria-hidden="true">進入模擬器</span>
+      </a>
+      <a class="tile card t-green" href="task2/index.html">
         <p class="tag">Task 2</p>
-        <h2>Synchronization</h2>
-        <p class="zh">程序同步</p>
+        <h2>Synchronization <small>程序同步</small></h2>
         <p class="desc">手動安排 Thread 交錯執行，親眼看到 Lost Update 與 Mutex 如何解決它。</p>
-        <a class="btn" href="task2/index.html">進入模擬器</a>
-      </article>
-
-      <article class="card c3">
+        <span class="btn" aria-hidden="true">進入模擬器</span>
+      </a>
+      <a class="tile card t-amber" href="task3/index.html">
         <p class="tag">Task 3</p>
-        <h2>Page Replacement</h2>
-        <p class="zh">頁面置換</p>
+        <h2>Page Replacement <small>頁面置換</small></h2>
         <p class="desc">逐步觀察 FIFO 與 LRU 的 Page Fault，並體驗 Belady's Anomaly。</p>
-        <a class="btn" href="task3/index.html">進入模擬器</a>
-      </article>
+        <span class="btn" aria-hidden="true">進入模擬器</span>
+      </a>
+      <!-- 以下全部是純裝飾的方塊 -->
+      <div class="tile deco t-pastel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <!-- 第 2 列 -->
+      <div class="tile deco t-cyan" aria-hidden="true"></div>
+      <div class="tile deco t-gray" aria-hidden="true"></div>
+      <div class="tile deco t-gray" aria-hidden="true"></div>
+      <div class="tile deco t-gray" aria-hidden="true"></div>
+
+      <!-- 第 3 列 -->
+      <div class="tile deco t-gray" aria-hidden="true"></div>
+      <div class="tile deco t-gray" aria-hidden="true"></div>
+      <div class="tile deco t-gray" aria-hidden="true"></div>
+      <div class="tile deco t-gray" aria-hidden="true"></div>
     </main>
   </div>
+
+  <div class="menu-bar">
+    <svg class="wb-wave" viewBox="0 0 1920 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wb-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e9eaee"/>
+          <stop offset="1" stop-color="#bfc1ce"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 4 L320 4 C410 4 450 40 500 80 C530 106 560 124 640 124 L1230 124 C1330 124 1380 100 1430 60 C1470 28 1500 4 1580 4 L1920 4 L1920 300 L0 300 Z" fill="url(#wb-grad)"/>
+      <path d="M0 4 L320 4 C410 4 450 40 500 80 C530 106 560 124 640 124 L1230 124 C1330 124 1380 100 1430 60 C1470 28 1500 4 1580 4 L1920 4" transform="translate(0 7)" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="6" vector-effect="non-scaling-stroke"/>
+      <path d="M0 4 L320 4 C410 4 450 40 500 80 C530 106 560 124 640 124 L1230 124 C1330 124 1380 100 1430 60 C1470 28 1500 4 1580 4 L1920 4" fill="none" stroke="#46b0e6" stroke-width="4" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="wb-time" aria-hidden="true"><span class="seg-time"></span><span class="ampm"></span></div>
+    <div class="sb-date" aria-hidden="true"></div>
+    <span class="wb-btn wb-left" aria-hidden="true"><span class="wb-text">OS</span></span>
+    <span class="wb-card" aria-hidden="true"></span>
+    <a class="wb-btn wb-right" href="index.html" aria-label="返回首頁">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.5 12.5H5V21h5.5v-5.5h3V21H19v-8.5h3.5z" fill="#9a9ea8" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/></svg>
+      <span class="wb-sub">首頁</span>
+    </a>
+  </div>
+
+  <script src="assets/common.js"></script>
 </body>
 </html>
